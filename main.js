@@ -7912,6 +7912,7 @@ var require_rtf_interpreter = __commonJS({
         this.group = null;
         this.once("prefinish", () => this.finisher());
         this.hexStore = [];
+        this.skipBytes = 0;
       }
       _write(cmd, encoding, done) {
         const method = "cmd$" + cmd.type.replace(/-(.)/g, (_, char) => char.toUpperCase());
@@ -7981,6 +7982,15 @@ var require_rtf_interpreter = __commonJS({
         }
       }
       cmd$text(cmd) {
+        if (this.skipBytes > 0) {
+          if (cmd.value.length <= this.skipBytes) {
+            this.skipBytes -= cmd.value.length;
+            return;
+          } else {
+            cmd.value = cmd.value.substring(this.skipBytes);
+            this.skipBytes = 0;
+          }
+        }
         this.flushHexStore();
         if (!this.group) {
           this.group = this.doc;
@@ -7988,6 +7998,7 @@ var require_rtf_interpreter = __commonJS({
         this.group.addContent(new RTFSpan(cmd));
       }
       cmd$controlWord(cmd) {
+        this.skipBytes = 0;
         this.flushHexStore();
         if (!this.group.type)
           this.group.type = cmd.value;
@@ -8000,6 +8011,10 @@ var require_rtf_interpreter = __commonJS({
         }
       }
       cmd$hexchar(cmd) {
+        if (this.skipBytes > 0) {
+          this.skipBytes--;
+          return;
+        }
         this.hexStore.push(cmd);
       }
       cmd$error(cmd) {
@@ -8055,10 +8070,14 @@ var require_rtf_interpreter = __commonJS({
       ctrl$i(set) {
         this.group.style.italic = set !== 0;
       }
+      ctrl$uc(num) {
+        this.group.uc = num;
+      }
       ctrl$u(num) {
         var charBuf = Buffer.alloc ? Buffer.alloc(2) : new Buffer(2);
         charBuf.writeUInt16LE(num & 65535, 0);
         this.group.addContent(new RTFSpan({ value: iconv.decode(charBuf, "ucs2") }));
+        this.skipBytes = this.group.get("uc") !== void 0 ? this.group.get("uc") : 1;
       }
       ctrl$super() {
         this.group.style.valign = "super";
