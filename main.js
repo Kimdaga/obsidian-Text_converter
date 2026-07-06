@@ -2246,10 +2246,10 @@ var require_isarray = __commonJS({
   }
 });
 
-// node_modules/readable-stream/lib/internal/streams/stream-browser.js
-var require_stream_browser = __commonJS({
-  "node_modules/readable-stream/lib/internal/streams/stream-browser.js"(exports, module2) {
-    module2.exports = require("events").EventEmitter;
+// node_modules/readable-stream/lib/internal/streams/stream.js
+var require_stream = __commonJS({
+  "node_modules/readable-stream/lib/internal/streams/stream.js"(exports, module2) {
+    module2.exports = require("stream");
   }
 });
 
@@ -2412,6 +2412,21 @@ var require_inherits_browser = __commonJS({
   }
 });
 
+// node_modules/inherits/inherits.js
+var require_inherits = __commonJS({
+  "node_modules/inherits/inherits.js"(exports, module2) {
+    try {
+      util = require("util");
+      if (typeof util.inherits !== "function")
+        throw "";
+      module2.exports = util.inherits;
+    } catch (e) {
+      module2.exports = require_inherits_browser();
+    }
+    var util;
+  }
+});
+
 // node_modules/readable-stream/lib/internal/streams/BufferList.js
 var require_BufferList = __commonJS({
   "node_modules/readable-stream/lib/internal/streams/BufferList.js"(exports, module2) {
@@ -2567,42 +2582,10 @@ var require_destroy = __commonJS({
   }
 });
 
-// node_modules/util-deprecate/browser.js
-var require_browser = __commonJS({
-  "node_modules/util-deprecate/browser.js"(exports, module2) {
-    module2.exports = deprecate;
-    function deprecate(fn, msg) {
-      if (config("noDeprecation")) {
-        return fn;
-      }
-      var warned = false;
-      function deprecated() {
-        if (!warned) {
-          if (config("throwDeprecation")) {
-            throw new Error(msg);
-          } else if (config("traceDeprecation")) {
-            console.trace(msg);
-          } else {
-            console.warn(msg);
-          }
-          warned = true;
-        }
-        return fn.apply(this, arguments);
-      }
-      return deprecated;
-    }
-    function config(name) {
-      try {
-        if (!global.localStorage)
-          return false;
-      } catch (_) {
-        return false;
-      }
-      var val = global.localStorage[name];
-      if (null == val)
-        return false;
-      return String(val).toLowerCase() === "true";
-    }
+// node_modules/util-deprecate/node.js
+var require_node = __commonJS({
+  "node_modules/util-deprecate/node.js"(exports, module2) {
+    module2.exports = require("util").deprecate;
   }
 });
 
@@ -2624,11 +2607,11 @@ var require_stream_writable = __commonJS({
     var Duplex;
     Writable.WritableState = WritableState;
     var util = Object.create(require_util2());
-    util.inherits = require_inherits_browser();
+    util.inherits = require_inherits();
     var internalUtil = {
-      deprecate: require_browser()
+      deprecate: require_node()
     };
-    var Stream = require_stream_browser();
+    var Stream = require_stream();
     var Buffer2 = require_safe_buffer().Buffer;
     var OurUint8Array = (typeof global !== "undefined" ? global : typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : {}).Uint8Array || function() {
     };
@@ -3088,7 +3071,7 @@ var require_stream_duplex = __commonJS({
     };
     module2.exports = Duplex;
     var util = Object.create(require_util2());
-    util.inherits = require_inherits_browser();
+    util.inherits = require_inherits();
     var Readable = require_stream_readable();
     var Writable = require_stream_writable();
     util.inherits(Duplex, Readable);
@@ -3170,7 +3153,7 @@ var require_stream_readable = __commonJS({
     var EElistenerCount = function(emitter, type) {
       return emitter.listeners(type).length;
     };
-    var Stream = require_stream_browser();
+    var Stream = require_stream();
     var Buffer2 = require_safe_buffer().Buffer;
     var OurUint8Array = (typeof global !== "undefined" ? global : typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : {}).Uint8Array || function() {
     };
@@ -3181,7 +3164,7 @@ var require_stream_readable = __commonJS({
       return Buffer2.isBuffer(obj) || obj instanceof OurUint8Array;
     }
     var util = Object.create(require_util2());
-    util.inherits = require_inherits_browser();
+    util.inherits = require_inherits();
     var debugUtil = require("util");
     var debug = void 0;
     if (debugUtil && debugUtil.debuglog) {
@@ -3922,7 +3905,7 @@ var require_stream_transform = __commonJS({
     module2.exports = Transform;
     var Duplex = require_stream_duplex();
     var util = Object.create(require_util2());
-    util.inherits = require_inherits_browser();
+    util.inherits = require_inherits();
     util.inherits(Transform, Duplex);
     function afterTransform(er, data) {
       var ts = this._transformState;
@@ -4029,7 +4012,7 @@ var require_stream_passthrough = __commonJS({
     module2.exports = PassThrough;
     var Transform = require_stream_transform();
     var util = Object.create(require_util2());
-    util.inherits = require_inherits_browser();
+    util.inherits = require_inherits();
     util.inherits(PassThrough, Transform);
     function PassThrough(options) {
       if (!(this instanceof PassThrough))
@@ -4042,16 +4025,28 @@ var require_stream_passthrough = __commonJS({
   }
 });
 
-// node_modules/readable-stream/readable-browser.js
-var require_readable_browser = __commonJS({
-  "node_modules/readable-stream/readable-browser.js"(exports, module2) {
-    exports = module2.exports = require_stream_readable();
-    exports.Stream = exports;
-    exports.Readable = exports;
-    exports.Writable = require_stream_writable();
-    exports.Duplex = require_stream_duplex();
-    exports.Transform = require_stream_transform();
-    exports.PassThrough = require_stream_passthrough();
+// node_modules/readable-stream/readable.js
+var require_readable = __commonJS({
+  "node_modules/readable-stream/readable.js"(exports, module2) {
+    var Stream = require("stream");
+    if (process.env.READABLE_STREAM === "disable" && Stream) {
+      module2.exports = Stream;
+      exports = module2.exports = Stream.Readable;
+      exports.Readable = Stream.Readable;
+      exports.Writable = Stream.Writable;
+      exports.Duplex = Stream.Duplex;
+      exports.Transform = Stream.Transform;
+      exports.PassThrough = Stream.PassThrough;
+      exports.Stream = Stream;
+    } else {
+      exports = module2.exports = require_stream_readable();
+      exports.Stream = Stream || exports;
+      exports.Readable = exports;
+      exports.Writable = require_stream_writable();
+      exports.Duplex = require_stream_duplex();
+      exports.Transform = require_stream_transform();
+      exports.PassThrough = require_stream_passthrough();
+    }
   }
 });
 
@@ -4059,7 +4054,7 @@ var require_readable_browser = __commonJS({
 var require_rtf_parser = __commonJS({
   "node_modules/rtf-parser/rtf-parser.js"(exports, module2) {
     "use strict";
-    var Transform = require_readable_browser().Transform;
+    var Transform = require_readable().Transform;
     var RTFParser = class extends Transform {
       constructor() {
         super({ objectMode: true });
@@ -7460,15 +7455,277 @@ var require_encodings = __commonJS({
   }
 });
 
-// (disabled):node_modules/iconv-lite/lib/streams
+// node_modules/iconv-lite/lib/streams.js
 var require_streams = __commonJS({
-  "(disabled):node_modules/iconv-lite/lib/streams"() {
+  "node_modules/iconv-lite/lib/streams.js"(exports, module2) {
+    "use strict";
+    var Buffer2 = require("buffer").Buffer;
+    var Transform = require("stream").Transform;
+    module2.exports = function(iconv) {
+      iconv.encodeStream = function encodeStream(encoding, options) {
+        return new IconvLiteEncoderStream(iconv.getEncoder(encoding, options), options);
+      };
+      iconv.decodeStream = function decodeStream(encoding, options) {
+        return new IconvLiteDecoderStream(iconv.getDecoder(encoding, options), options);
+      };
+      iconv.supportsStreams = true;
+      iconv.IconvLiteEncoderStream = IconvLiteEncoderStream;
+      iconv.IconvLiteDecoderStream = IconvLiteDecoderStream;
+      iconv._collect = IconvLiteDecoderStream.prototype.collect;
+    };
+    function IconvLiteEncoderStream(conv, options) {
+      this.conv = conv;
+      options = options || {};
+      options.decodeStrings = false;
+      Transform.call(this, options);
+    }
+    IconvLiteEncoderStream.prototype = Object.create(Transform.prototype, {
+      constructor: { value: IconvLiteEncoderStream }
+    });
+    IconvLiteEncoderStream.prototype._transform = function(chunk, encoding, done) {
+      if (typeof chunk != "string")
+        return done(new Error("Iconv encoding stream needs strings as its input."));
+      try {
+        var res = this.conv.write(chunk);
+        if (res && res.length)
+          this.push(res);
+        done();
+      } catch (e) {
+        done(e);
+      }
+    };
+    IconvLiteEncoderStream.prototype._flush = function(done) {
+      try {
+        var res = this.conv.end();
+        if (res && res.length)
+          this.push(res);
+        done();
+      } catch (e) {
+        done(e);
+      }
+    };
+    IconvLiteEncoderStream.prototype.collect = function(cb) {
+      var chunks = [];
+      this.on("error", cb);
+      this.on("data", function(chunk) {
+        chunks.push(chunk);
+      });
+      this.on("end", function() {
+        cb(null, Buffer2.concat(chunks));
+      });
+      return this;
+    };
+    function IconvLiteDecoderStream(conv, options) {
+      this.conv = conv;
+      options = options || {};
+      options.encoding = this.encoding = "utf8";
+      Transform.call(this, options);
+    }
+    IconvLiteDecoderStream.prototype = Object.create(Transform.prototype, {
+      constructor: { value: IconvLiteDecoderStream }
+    });
+    IconvLiteDecoderStream.prototype._transform = function(chunk, encoding, done) {
+      if (!Buffer2.isBuffer(chunk))
+        return done(new Error("Iconv decoding stream needs buffers as its input."));
+      try {
+        var res = this.conv.write(chunk);
+        if (res && res.length)
+          this.push(res, this.encoding);
+        done();
+      } catch (e) {
+        done(e);
+      }
+    };
+    IconvLiteDecoderStream.prototype._flush = function(done) {
+      try {
+        var res = this.conv.end();
+        if (res && res.length)
+          this.push(res, this.encoding);
+        done();
+      } catch (e) {
+        done(e);
+      }
+    };
+    IconvLiteDecoderStream.prototype.collect = function(cb) {
+      var res = "";
+      this.on("error", cb);
+      this.on("data", function(chunk) {
+        res += chunk;
+      });
+      this.on("end", function() {
+        cb(null, res);
+      });
+      return this;
+    };
   }
 });
 
-// (disabled):node_modules/iconv-lite/lib/extend-node
+// node_modules/iconv-lite/lib/extend-node.js
 var require_extend_node = __commonJS({
-  "(disabled):node_modules/iconv-lite/lib/extend-node"() {
+  "node_modules/iconv-lite/lib/extend-node.js"(exports, module2) {
+    "use strict";
+    var Buffer2 = require("buffer").Buffer;
+    module2.exports = function(iconv) {
+      var original = void 0;
+      iconv.supportsNodeEncodingsExtension = !(Buffer2.from || new Buffer2(0) instanceof Uint8Array);
+      iconv.extendNodeEncodings = function extendNodeEncodings() {
+        if (original)
+          return;
+        original = {};
+        if (!iconv.supportsNodeEncodingsExtension) {
+          console.error("ACTION NEEDED: require('iconv-lite').extendNodeEncodings() is not supported in your version of Node");
+          console.error("See more info at https://github.com/ashtuchkin/iconv-lite/wiki/Node-v4-compatibility");
+          return;
+        }
+        var nodeNativeEncodings = {
+          "hex": true,
+          "utf8": true,
+          "utf-8": true,
+          "ascii": true,
+          "binary": true,
+          "base64": true,
+          "ucs2": true,
+          "ucs-2": true,
+          "utf16le": true,
+          "utf-16le": true
+        };
+        Buffer2.isNativeEncoding = function(enc) {
+          return enc && nodeNativeEncodings[enc.toLowerCase()];
+        };
+        var SlowBuffer = require("buffer").SlowBuffer;
+        original.SlowBufferToString = SlowBuffer.prototype.toString;
+        SlowBuffer.prototype.toString = function(encoding, start, end) {
+          encoding = String(encoding || "utf8").toLowerCase();
+          if (Buffer2.isNativeEncoding(encoding))
+            return original.SlowBufferToString.call(this, encoding, start, end);
+          if (typeof start == "undefined")
+            start = 0;
+          if (typeof end == "undefined")
+            end = this.length;
+          return iconv.decode(this.slice(start, end), encoding);
+        };
+        original.SlowBufferWrite = SlowBuffer.prototype.write;
+        SlowBuffer.prototype.write = function(string, offset, length, encoding) {
+          if (isFinite(offset)) {
+            if (!isFinite(length)) {
+              encoding = length;
+              length = void 0;
+            }
+          } else {
+            var swap = encoding;
+            encoding = offset;
+            offset = length;
+            length = swap;
+          }
+          offset = +offset || 0;
+          var remaining = this.length - offset;
+          if (!length) {
+            length = remaining;
+          } else {
+            length = +length;
+            if (length > remaining) {
+              length = remaining;
+            }
+          }
+          encoding = String(encoding || "utf8").toLowerCase();
+          if (Buffer2.isNativeEncoding(encoding))
+            return original.SlowBufferWrite.call(this, string, offset, length, encoding);
+          if (string.length > 0 && (length < 0 || offset < 0))
+            throw new RangeError("attempt to write beyond buffer bounds");
+          var buf = iconv.encode(string, encoding);
+          if (buf.length < length)
+            length = buf.length;
+          buf.copy(this, offset, 0, length);
+          return length;
+        };
+        original.BufferIsEncoding = Buffer2.isEncoding;
+        Buffer2.isEncoding = function(encoding) {
+          return Buffer2.isNativeEncoding(encoding) || iconv.encodingExists(encoding);
+        };
+        original.BufferByteLength = Buffer2.byteLength;
+        Buffer2.byteLength = SlowBuffer.byteLength = function(str, encoding) {
+          encoding = String(encoding || "utf8").toLowerCase();
+          if (Buffer2.isNativeEncoding(encoding))
+            return original.BufferByteLength.call(this, str, encoding);
+          return iconv.encode(str, encoding).length;
+        };
+        original.BufferToString = Buffer2.prototype.toString;
+        Buffer2.prototype.toString = function(encoding, start, end) {
+          encoding = String(encoding || "utf8").toLowerCase();
+          if (Buffer2.isNativeEncoding(encoding))
+            return original.BufferToString.call(this, encoding, start, end);
+          if (typeof start == "undefined")
+            start = 0;
+          if (typeof end == "undefined")
+            end = this.length;
+          return iconv.decode(this.slice(start, end), encoding);
+        };
+        original.BufferWrite = Buffer2.prototype.write;
+        Buffer2.prototype.write = function(string, offset, length, encoding) {
+          var _offset = offset, _length = length, _encoding = encoding;
+          if (isFinite(offset)) {
+            if (!isFinite(length)) {
+              encoding = length;
+              length = void 0;
+            }
+          } else {
+            var swap = encoding;
+            encoding = offset;
+            offset = length;
+            length = swap;
+          }
+          encoding = String(encoding || "utf8").toLowerCase();
+          if (Buffer2.isNativeEncoding(encoding))
+            return original.BufferWrite.call(this, string, _offset, _length, _encoding);
+          offset = +offset || 0;
+          var remaining = this.length - offset;
+          if (!length) {
+            length = remaining;
+          } else {
+            length = +length;
+            if (length > remaining) {
+              length = remaining;
+            }
+          }
+          if (string.length > 0 && (length < 0 || offset < 0))
+            throw new RangeError("attempt to write beyond buffer bounds");
+          var buf = iconv.encode(string, encoding);
+          if (buf.length < length)
+            length = buf.length;
+          buf.copy(this, offset, 0, length);
+          return length;
+        };
+        if (iconv.supportsStreams) {
+          var Readable = require("stream").Readable;
+          original.ReadableSetEncoding = Readable.prototype.setEncoding;
+          Readable.prototype.setEncoding = function setEncoding(enc, options) {
+            this._readableState.decoder = iconv.getDecoder(enc, options);
+            this._readableState.encoding = enc;
+          };
+          Readable.prototype.collect = iconv._collect;
+        }
+      };
+      iconv.undoExtendNodeEncodings = function undoExtendNodeEncodings() {
+        if (!iconv.supportsNodeEncodingsExtension)
+          return;
+        if (!original)
+          throw new Error("require('iconv-lite').undoExtendNodeEncodings(): Nothing to undo; extendNodeEncodings() is not called.");
+        delete Buffer2.isNativeEncoding;
+        var SlowBuffer = require("buffer").SlowBuffer;
+        SlowBuffer.prototype.toString = original.SlowBufferToString;
+        SlowBuffer.prototype.write = original.SlowBufferWrite;
+        Buffer2.isEncoding = original.BufferIsEncoding;
+        Buffer2.byteLength = original.BufferByteLength;
+        Buffer2.prototype.toString = original.BufferToString;
+        Buffer2.prototype.write = original.BufferWrite;
+        if (iconv.supportsStreams) {
+          var Readable = require("stream").Readable;
+          Readable.prototype.setEncoding = original.ReadableSetEncoding;
+          delete Readable.prototype.collect;
+        }
+        original = void 0;
+      };
+    };
   }
 });
 
@@ -7581,7 +7838,7 @@ var require_rtf_interpreter = __commonJS({
     "use strict";
     var assert = require("assert");
     var util = require("util");
-    var Writable = require_readable_browser().Writable;
+    var Writable = require_readable().Writable;
     var RTFGroup = require_rtf_group();
     var RTFParagraph = require_rtf_paragraph();
     var RTFSpan = require_rtf_span();
@@ -8077,7 +8334,16 @@ var import_obsidian4 = require("obsidian");
 // hwp-converter.ts
 var import_obsidian = require("obsidian");
 
-// node_modules/fflate/esm/browser.js
+// node_modules/fflate/esm/index.mjs
+var import_module = require("module");
+var require2 = (0, import_module.createRequire)("/");
+var _a;
+var Worker;
+var isMarkedAsUntransferable;
+try {
+  _a = require2("worker_threads"), Worker = _a.Worker, isMarkedAsUntransferable = _a.isMarkedAsUntransferable;
+} catch (e) {
+}
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;
@@ -10364,3 +10630,5 @@ var KoreanFormatsPlugin = class extends import_obsidian4.Plugin {
     console.log("Unloading Korean Formats Plugin");
   }
 };
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {});
