@@ -103,7 +103,7 @@ export async function convertScrivenerToMarkdown(app: App, externalFolder: strin
                                         textContent += span.value;
                                     }
                                 }
-                                textContent += '\n\n';
+                                textContent += '\n';
                             }
                         }
                     }

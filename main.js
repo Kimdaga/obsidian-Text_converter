@@ -10505,7 +10505,7 @@ async function convertScrivenerToMarkdown(app, externalFolder, internalFolder, d
                     textContent += span.value;
                   }
                 }
-                textContent += "\n\n";
+                textContent += "\n";
               }
             }
           }
