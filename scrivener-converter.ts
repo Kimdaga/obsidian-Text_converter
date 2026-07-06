@@ -98,8 +98,10 @@ export async function convertScrivenerToMarkdown(app: App, externalFolder: strin
                         const doc = await parseRtf(rtfStr);
                         if (doc && doc.content) {
                             for (const p of doc.content) {
-                                for (const span of p.content) {
-                                    textContent += span.value;
+                                if (p.content) {
+                                    for (const span of p.content) {
+                                        textContent += span.value;
+                                    }
                                 }
                                 textContent += '\n\n';
                             }

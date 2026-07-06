@@ -8057,7 +8057,7 @@ var require_rtf_interpreter = __commonJS({
       }
       ctrl$u(num) {
         var charBuf = Buffer.alloc ? Buffer.alloc(2) : new Buffer(2);
-        charBuf.writeInt16LE(num, 0);
+        charBuf.writeUInt16LE(num & 65535, 0);
         this.group.addContent(new RTFSpan({ value: iconv.decode(charBuf, "ucs2") }));
       }
       ctrl$super() {
@@ -10481,8 +10481,10 @@ async function convertScrivenerToMarkdown(app, externalFolder, internalFolder, d
             const doc = await parseRtf(rtfStr);
             if (doc && doc.content) {
               for (const p of doc.content) {
-                for (const span of p.content) {
-                  textContent += span.value;
+                if (p.content) {
+                  for (const span of p.content) {
+                    textContent += span.value;
+                  }
                 }
                 textContent += "\n\n";
               }
